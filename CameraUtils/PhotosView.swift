@@ -95,6 +95,7 @@ struct PhotoDetailView: View {
     let onDismiss: () -> Void
     
     @State private var showingDeleteAlert = false
+    @State private var showingImageEditor = false
     
     init(currentIndex: Int, photoStore: PhotoStore, onDismiss: @escaping () -> Void) {
         _currentIndex = State(initialValue: currentIndex)
@@ -170,12 +171,34 @@ struct PhotoDetailView: View {
                     }
                 }
                 
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingImageEditor = true
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                    }
+                }
+                
                 ToolbarItem(placement: .destructiveAction) {
                     Button(role: .destructive) {
                         showingDeleteAlert = true
                     } label: {
                         Image(systemName: "trash")
                     }
+                }
+            }
+            .fullScreenCover(isPresented: $showingImageEditor) {
+                if let photo = currentPhoto {
+                    ImageEditorView(
+                        photo: photo,
+                        onSave: { editedImage in
+                            photoStore.updatePhoto(photo, withImage: editedImage)
+                            showingImageEditor = false
+                        },
+                        onCancel: {
+                            showingImageEditor = false
+                        }
+                    )
                 }
             }
             .alert("Delete Photo?", isPresented: $showingDeleteAlert) {

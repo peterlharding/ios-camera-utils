@@ -30,6 +30,17 @@ class PhotoStore: ObservableObject {
         savePhotos()
     }
     
+    func updatePhoto(_ photo: CapturedPhoto, withImage newImage: UIImage) {
+        if let index = capturedPhotos.firstIndex(where: { $0.id == photo.id }) {
+            capturedPhotos[index] = CapturedPhoto(
+                id: photo.id,
+                image: newImage,
+                date: photo.date
+            )
+            savePhotos()
+        }
+    }
+    
     private func savePhotos() {
         // Save photos to Documents directory
         let fileManager = FileManager.default
